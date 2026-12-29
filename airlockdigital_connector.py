@@ -49,7 +49,10 @@ class AirlockDigitalConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status Code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -83,10 +86,15 @@ class AirlockDigitalConnector(BaseConnector):
             # If I can't parse the json
             self.save_progress("Failed to parse json naturally")
             try:
-                resp_json = json.loads(self._handle_py_ver_compat_for_input_str(r.text).replace("\\", "\\\\"))
+                resp_json = json.loads(
+                    self._handle_py_ver_compat_for_input_str(r.text).replace("\\", "\\\\")
+                )
             except Exception as e:
                 return RetVal(
-                    action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. {self._get_error_message_from_exception(e)}"),
+                    action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"Unable to parse JSON response. {self._get_error_message_from_exception(e)}",
+                    ),
                     None,
                 )
 
@@ -96,7 +104,8 @@ class AirlockDigitalConnector(BaseConnector):
 
         # You should process the error returned in the json
         message = "Error from server. Status Code: {} Data from server: {}".format(
-            r.status_code, self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
+            r.status_code,
+            self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}")),
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -128,7 +137,8 @@ class AirlockDigitalConnector(BaseConnector):
 
         # everything else is actually an error at this point
         message = "Can't process response from server. Status Code: {} Data from server: {}".format(
-            r.status_code, self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
+            r.status_code,
+            self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}")),
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -144,7 +154,9 @@ class AirlockDigitalConnector(BaseConnector):
             if input_str and self._python_version == 2:
                 input_str = UnicodeDammit(input_str).unicode_markup.encode("utf-8")
         except Exception:
-            self.debug_print("Error occurred while handling python 2to3 compatibility for the input string")
+            self.debug_print(
+                "Error occurred while handling python 2to3 compatibility for the input string"
+            )
 
         return input_str
 
@@ -191,14 +203,20 @@ class AirlockDigitalConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, ERR_NON_NEG_INT_MSG.format(key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, ERR_NON_NEG_INT_MSG.format(key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -212,7 +230,9 @@ class AirlockDigitalConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}{endpoint}"
@@ -220,7 +240,9 @@ class AirlockDigitalConnector(BaseConnector):
         try:
             r = request_func(url, verify=config.get("verify_server_cert", True), **kwargs)
         except requests.exceptions.InvalidSchema:
-            error_message = f"Error connecting to server. No connection adapters were found for {url}"
+            error_message = (
+                f"Error connecting to server. No connection adapters were found for {url}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except requests.exceptions.InvalidURL:
             error_message = f"Error connecting to server. Invalid URL {url}"
@@ -230,7 +252,10 @@ class AirlockDigitalConnector(BaseConnector):
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error Connecting to server. Details: {self._get_error_message_from_exception(e)}",
+                ),
                 resp_json,
             )
 
@@ -243,7 +268,9 @@ class AirlockDigitalConnector(BaseConnector):
         self.save_progress("Connecting to endpoint")
 
         # make rest call
-        ret_val, _response = self._make_rest_call(url, action_result, params=None, headers=self._header_var, method="post")
+        ret_val, _response = self._make_rest_call(
+            url, action_result, params=None, headers=self._header_var, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
@@ -268,7 +295,9 @@ class AirlockDigitalConnector(BaseConnector):
         self.save_progress(f"File hash var: {hash_param}")
 
         if not blocklistid:
-            self.save_progress("No blocklistid was specified, removing hash(es) from all blocklist packages")
+            self.save_progress(
+                "No blocklistid was specified, removing hash(es) from all blocklist packages"
+            )
             url = AIRLOCK_HASH_BLOCKLIST_REMOVE_ALL_ENDPOINT
             request_json = {"hashes": [hash_param]}
         else:
@@ -279,7 +308,9 @@ class AirlockDigitalConnector(BaseConnector):
         url_req.append({"url": url, "header_var": self._header_var, "request_type": "blocklist"})
 
         # Make the request
-        ret_val, response = self._make_rest_call(url, action_result, json=request_json, headers=self._header_var, method="post")
+        ret_val, response = self._make_rest_call(
+            url, action_result, json=request_json, headers=self._header_var, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to unblock hash")
@@ -316,7 +347,9 @@ class AirlockDigitalConnector(BaseConnector):
         self.save_progress(f"File hash var: {hash_param}")
 
         if applicationid == "" or None:
-            self.save_progress("No applicationid was specified, removing hash(es) from all application capture packages")
+            self.save_progress(
+                "No applicationid was specified, removing hash(es) from all application capture packages"
+            )
             url = AIRLOCK_HASH_APPLICATION_REMOVE_ALL_ENDPOINT
             request_json = {"hashes": [hash_param]}
         else:
@@ -327,7 +360,9 @@ class AirlockDigitalConnector(BaseConnector):
         url_req.append({"url": url, "header_var": self._header_var, "request_type": "application"})
 
         # Make the request
-        ret_val, response = self._make_rest_call(url, action_result, json=request_json, headers=self._header_var, method="post")
+        ret_val, response = self._make_rest_call(
+            url, action_result, json=request_json, headers=self._header_var, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to unblock hash")
@@ -369,7 +404,9 @@ class AirlockDigitalConnector(BaseConnector):
 
         # Make the request for each
         self.save_progress(f"Sending hash value to {AIRLOCK_HASH_BLOCKLIST_ADD_ENDPOINT}")
-        ret_val, response = self._make_rest_call(url, action_result, json=request_json, headers=self._header_var, method="post")
+        ret_val, response = self._make_rest_call(
+            url, action_result, json=request_json, headers=self._header_var, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to block hash")
@@ -412,8 +449,12 @@ class AirlockDigitalConnector(BaseConnector):
         url_req.append({"url": url, "header_var": self._header_var, "request_type": "application"})
 
         # Make the request to populate the application capture
-        self.save_progress("Populating the Airlock repository with the specified hash value and path")
-        ret_val, response = self._make_rest_call(url, action_result, json=request_json, headers=self._header_var, method="post")
+        self.save_progress(
+            "Populating the Airlock repository with the specified hash value and path"
+        )
+        ret_val, response = self._make_rest_call(
+            url, action_result, json=request_json, headers=self._header_var, method="post"
+        )
 
         url2 = AIRLOCK_HASH_APPLICATION_ADD_ENDPOINT
         # Required values can be accessed directly
@@ -422,8 +463,12 @@ class AirlockDigitalConnector(BaseConnector):
         url_req.append({"url": url2, "header_var": self._header_var, "request_type": "application"})
 
         # Now put the added hash value from the repo into the application capture
-        self.save_progress("Linking the new repository entry with the specified Application Capture")
-        ret_val, response = self._make_rest_call(url2, action_result, json=request_json, headers=self._header_var, method="post")
+        self.save_progress(
+            "Linking the new repository entry with the specified Application Capture"
+        )
+        ret_val, response = self._make_rest_call(
+            url2, action_result, json=request_json, headers=self._header_var, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to add hash to application capture")
@@ -478,12 +523,15 @@ class AirlockDigitalConnector(BaseConnector):
 
         else:
             return action_result.set_status(
-                phantom.APP_ERROR, "Invalid policy type, please provide policy type either application, baseline, group, or blocklist"
+                phantom.APP_ERROR,
+                "Invalid policy type, please provide policy type either application, baseline, group, or blocklist",
             )
 
         # Make the request
         self.save_progress(f"Making request to URL: {url} with request type of {policy_type}.")
-        ret_val, response = self._make_rest_call(url, action_result, headers=self._header_var, method=req_method)
+        ret_val, response = self._make_rest_call(
+            url, action_result, headers=self._header_var, method=req_method
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to list identifiers")
@@ -500,17 +548,28 @@ class AirlockDigitalConnector(BaseConnector):
                 self.save_progress(f"blocklist request {response}.")
                 for i in response["response"]["blocklists"]:
                     self.save_progress(f"Request Format {i}")
-                    resp_arr.append({"name": i["name"], "id": i["blocklistid"], "type": "blocklist"})
+                    resp_arr.append(
+                        {"name": i["name"], "id": i["blocklistid"], "type": "blocklist"}
+                    )
             # Modify application Request to fit in columns
             if policy_type == "application":
                 for i in response["response"]["applications"]:
                     self.save_progress(f"Request Format {i}")
-                    resp_arr.append({"name": i["name"], "id": i["applicationid"], "type": "application"})
+                    resp_arr.append(
+                        {"name": i["name"], "id": i["applicationid"], "type": "application"}
+                    )
             # Modify group Request to fit in columns
             if policy_type == "group":
                 for i in response["response"]["groups"]:
                     self.save_progress(f"Request Format {i}")
-                    resp_arr.append({"name": i["name"], "id": i["groupid"], "parent": i["parent"], "type": "group"})
+                    resp_arr.append(
+                        {
+                            "name": i["name"],
+                            "id": i["groupid"],
+                            "parent": i["parent"],
+                            "type": "group",
+                        }
+                    )
 
             # Add the response into the data section
             for data in resp_arr:
@@ -545,7 +604,9 @@ class AirlockDigitalConnector(BaseConnector):
         # make rest call that iterates over each url
         # Make the request for each
         self.save_progress(f"Making request to URL: {url}")
-        ret_val, response = self._make_rest_call(url, action_result, json=json_body, headers=self._header_var, method="post")
+        ret_val, response = self._make_rest_call(
+            url, action_result, json=json_body, headers=self._header_var, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to request group list")
@@ -584,7 +645,9 @@ class AirlockDigitalConnector(BaseConnector):
         json_body = {"agentid": agent_id, "groupid": group_id}
         # Make the request for each
         self.save_progress(f"Making request to URL: {url}")
-        ret_val, response = self._make_rest_call(url, action_result, headers=self._header_var, json=json_body, method="post")
+        ret_val, response = self._make_rest_call(
+            url, action_result, headers=self._header_var, json=json_body, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to move endpoint")
@@ -657,13 +720,22 @@ class AirlockDigitalConnector(BaseConnector):
             if param_var["hostname"] != "all":
                 self.save_progress(f"Requested parameters: {param_var}")
                 ret_val, response = self._make_rest_call(
-                    AIRLOCK_AGENT_FIND_ENDPOINT, action_result, json=param_var, headers=self._header_var, method="post"
+                    AIRLOCK_AGENT_FIND_ENDPOINT,
+                    action_result,
+                    json=param_var,
+                    headers=self._header_var,
+                    method="post",
                 )
             else:
                 param_var.pop("hostname")
                 self.save_progress(f"Requested parameters: {param_var}")
                 self.save_progress("All has been specified in hostname, so returning all hosts")
-                ret_val, response = self._make_rest_call(AIRLOCK_AGENT_FIND_ENDPOINT, action_result, headers=self._header_var, method="post")
+                ret_val, response = self._make_rest_call(
+                    AIRLOCK_AGENT_FIND_ENDPOINT,
+                    action_result,
+                    headers=self._header_var,
+                    method="post",
+                )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to list endpoints for Airlock Digital")
@@ -694,7 +766,11 @@ class AirlockDigitalConnector(BaseConnector):
         param_var = {"otpid": otpid}
         # make rest call
         ret_val, response = self._make_rest_call(
-            AIRLOCK_OTP_REVOKE_ENDPOINT, action_result, params=param_var, headers=self._header_var, method="post"
+            AIRLOCK_OTP_REVOKE_ENDPOINT,
+            action_result,
+            params=param_var,
+            headers=self._header_var,
+            method="post",
         )
 
         if phantom.is_fail(ret_val):
@@ -727,7 +803,11 @@ class AirlockDigitalConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            AIRLOCK_OTP_RETRIEVE_ENDPOINT, action_result, params=param_var, headers=self._header_var, method="post"
+            AIRLOCK_OTP_RETRIEVE_ENDPOINT,
+            action_result,
+            params=param_var,
+            headers=self._header_var,
+            method="post",
         )
 
         if phantom.is_fail(ret_val):
@@ -767,7 +847,13 @@ class AirlockDigitalConnector(BaseConnector):
         data_var = json.dumps(data_var)
 
         # make rest call
-        ret_val, response = self._make_rest_call(AIRLOCK_HASH_QUERY_ENDPOINT, action_result, headers=header_var, method="post", data=data_var)
+        ret_val, response = self._make_rest_call(
+            AIRLOCK_HASH_QUERY_ENDPOINT,
+            action_result,
+            headers=header_var,
+            method="post",
+            data=data_var,
+        )
 
         if phantom.is_fail(ret_val):
             self.debug_print("Failed to lookup hash for Airlock Digital")
@@ -835,7 +921,10 @@ class AirlockDigitalConnector(BaseConnector):
         try:
             self._python_version = int(sys.version_info[0])
         except Exception:
-            return self.set_status(phantom.APP_ERROR, "Error occurred while getting the Phantom server's Python major version.")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while getting the Phantom server's Python major version.",
+            )
 
         self._base_url = self._handle_py_ver_compat_for_input_str(config.get("base_url"))
         self._api_key = config.get("apiKey")
@@ -862,7 +951,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
