@@ -24,7 +24,7 @@ from bs4 import BeautifulSoup, UnicodeDammit
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from airlockdigital_consts import *
+import airlockdigital_consts as consts
 
 
 class RetVal(tuple):
@@ -172,30 +172,30 @@ class AirlockDigitalConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERR_CODE_MSG
+                    error_code = consts.ERR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = ERR_CODE_MSG
-                error_msg = ERR_MSG_UNAVAILABLE
+                error_code = consts.ERR_CODE_MSG
+                error_msg = consts.ERR_MSG_UNAVAILABLE
         except Exception:
-            error_code = ERR_CODE_MSG
-            error_msg = ERR_MSG_UNAVAILABLE
+            error_code = consts.ERR_CODE_MSG
+            error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             error_msg = self._handle_py_ver_compat_for_input_str(error_msg)
         except TypeError:
-            error_msg = TYPE_ERR_MSG
+            error_msg = consts.TYPE_ERR_MSG
         except Exception:
-            error_msg = ERR_MSG_UNAVAILABLE
+            error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
-            if error_code in ERR_CODE_MSG:
+            if error_code in consts.ERR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except Exception:
-            self.debug_print(PARSE_ERR_MSG)
-            error_text = PARSE_ERR_MSG
+            self.debug_print(consts.PARSE_ERR_MSG)
+            error_text = consts.PARSE_ERR_MSG
 
         return error_text
 
@@ -204,18 +204,18 @@ class AirlockDigitalConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                        phantom.APP_ERROR, consts.ERR_VALID_INT_MSG.format(key)
                     ), None
 
                 parameter = int(parameter)
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_VALID_INT_MSG.format(key)
+                    phantom.APP_ERROR, consts.ERR_VALID_INT_MSG.format(key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, ERR_NON_NEG_INT_MSG.format(key)
+                    phantom.APP_ERROR, consts.ERR_NON_NEG_INT_MSG.format(key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -264,7 +264,7 @@ class AirlockDigitalConnector(BaseConnector):
     def _handle_test_connectivity(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        url = AIRLOCK_LICENSE_GET_ENDPOINT
+        url = consts.AIRLOCK_LICENSE_GET_ENDPOINT
         self.save_progress("Connecting to endpoint")
 
         # make rest call
@@ -298,11 +298,11 @@ class AirlockDigitalConnector(BaseConnector):
             self.save_progress(
                 "No blocklistid was specified, removing hash(es) from all blocklist packages"
             )
-            url = AIRLOCK_HASH_BLOCKLIST_REMOVE_ALL_ENDPOINT
+            url = consts.AIRLOCK_HASH_BLOCKLIST_REMOVE_ALL_ENDPOINT
             request_json = {"hashes": [hash_param]}
         else:
             self.save_progress("Removing hash(es) from specified blocklist packages")
-            url = AIRLOCK_HASH_BLOCKLIST_REMOVE_ENDPOINT
+            url = consts.AIRLOCK_HASH_BLOCKLIST_REMOVE_ENDPOINT
             request_json = {"hashes": [hash_param], "blocklistid": blocklistid}
 
         url_req.append({"url": url, "header_var": self._header_var, "request_type": "blocklist"})
@@ -350,11 +350,11 @@ class AirlockDigitalConnector(BaseConnector):
             self.save_progress(
                 "No applicationid was specified, removing hash(es) from all application capture packages"
             )
-            url = AIRLOCK_HASH_APPLICATION_REMOVE_ALL_ENDPOINT
+            url = consts.AIRLOCK_HASH_APPLICATION_REMOVE_ALL_ENDPOINT
             request_json = {"hashes": [hash_param]}
         else:
             self.save_progress("Removing hash(es) from specified application capture packages")
-            url = AIRLOCK_HASH_APPLICATION_REMOVE_ENDPOINT
+            url = consts.AIRLOCK_HASH_APPLICATION_REMOVE_ENDPOINT
             request_json = {"hashes": [hash_param], "applicationid": applicationid}
 
         url_req.append({"url": url, "header_var": self._header_var, "request_type": "application"})
@@ -396,14 +396,14 @@ class AirlockDigitalConnector(BaseConnector):
 
         self.save_progress(f"File hash var: {hash_param}")
 
-        url = AIRLOCK_HASH_BLOCKLIST_ADD_ENDPOINT
+        url = consts.AIRLOCK_HASH_BLOCKLIST_ADD_ENDPOINT
         # Required values can be accessed directly
         request_json = {"hashes": [hash_param], "blocklistid": param["blocklistid"]}
 
         url_req.append({"url": url, "header_var": self._header_var, "request_type": "blocklist"})
 
         # Make the request for each
-        self.save_progress(f"Sending hash value to {AIRLOCK_HASH_BLOCKLIST_ADD_ENDPOINT}")
+        self.save_progress(f"Sending hash value to {consts.AIRLOCK_HASH_BLOCKLIST_ADD_ENDPOINT}")
         ret_val, response = self._make_rest_call(
             url, action_result, json=request_json, headers=self._header_var, method="post"
         )
@@ -441,7 +441,7 @@ class AirlockDigitalConnector(BaseConnector):
         self.save_progress(f"File hash var: {hash_param}")
 
         # We first need to populate the hash value into the airlock file repository, so it can be added into an appcap
-        url = AIRLOCK_HASH_ADD_ENDPOINT
+        url = consts.AIRLOCK_HASH_ADD_ENDPOINT
 
         # Required values can be accessed directly
         request_json = {"hashes": [{"path": param["path"], "sha256": hash_param}]}
@@ -456,7 +456,7 @@ class AirlockDigitalConnector(BaseConnector):
             url, action_result, json=request_json, headers=self._header_var, method="post"
         )
 
-        url2 = AIRLOCK_HASH_APPLICATION_ADD_ENDPOINT
+        url2 = consts.AIRLOCK_HASH_APPLICATION_ADD_ENDPOINT
         # Required values can be accessed directly
         request_json = {"hashes": [hash_param], "applicationid": param["applicationid"]}
 
@@ -503,22 +503,22 @@ class AirlockDigitalConnector(BaseConnector):
 
         # If policy type is blocklist
         if policy_type == "blocklist":
-            url = AIRLOCK_BLOCKLIST_ENDPOINT
+            url = consts.AIRLOCK_BLOCKLIST_ENDPOINT
             req_method = "post"
 
         # If policy type is baseline
         elif policy_type == "baseline":
-            url = AIRLOCK_BASELINE_ENDPOINT
+            url = consts.AIRLOCK_BASELINE_ENDPOINT
             req_method = "post"
 
         # If policy type is application
         elif policy_type == "application":
-            url = AIRLOCK_APPLICATION_ENDPOINT
+            url = consts.AIRLOCK_APPLICATION_ENDPOINT
             req_method = "post"
 
         # If policy type is group
         elif policy_type == "group":
-            url = AIRLOCK_GROUP_ENDPOINT
+            url = consts.AIRLOCK_GROUP_ENDPOINT
             req_method = "post"
 
         else:
@@ -596,7 +596,7 @@ class AirlockDigitalConnector(BaseConnector):
         group_id = param["group_id"]
 
         # URL Group Request
-        url = AIRLOCK_GROUP_POLICIES_ENDPOINT
+        url = consts.AIRLOCK_GROUP_POLICIES_ENDPOINT
 
         # Put the group ID to request in the JSON body
         json_body = {"groupid": group_id}
@@ -634,7 +634,7 @@ class AirlockDigitalConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # URL Group Request
-        url = AIRLOCK_AGENT_MOVE_ENDPOINT
+        url = consts.AIRLOCK_AGENT_MOVE_ENDPOINT
 
         # Group ID Parameter
         group_id = param["group_id"]
@@ -683,7 +683,7 @@ class AirlockDigitalConnector(BaseConnector):
         os = param.get("os", "")
         status = param.get("status", "")
         if status:
-            ret_val, status = self._validate_integer(action_result, status, STATUS_INT_PARAM)
+            ret_val, status = self._validate_integer(action_result, status, consts.STATUS_INT_PARAM)
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             status = str(status)
@@ -720,7 +720,7 @@ class AirlockDigitalConnector(BaseConnector):
             if param_var["hostname"] != "all":
                 self.save_progress(f"Requested parameters: {param_var}")
                 ret_val, response = self._make_rest_call(
-                    AIRLOCK_AGENT_FIND_ENDPOINT,
+                    consts.AIRLOCK_AGENT_FIND_ENDPOINT,
                     action_result,
                     json=param_var,
                     headers=self._header_var,
@@ -731,7 +731,7 @@ class AirlockDigitalConnector(BaseConnector):
                 self.save_progress(f"Requested parameters: {param_var}")
                 self.save_progress("All has been specified in hostname, so returning all hosts")
                 ret_val, response = self._make_rest_call(
-                    AIRLOCK_AGENT_FIND_ENDPOINT,
+                    consts.AIRLOCK_AGENT_FIND_ENDPOINT,
                     action_result,
                     headers=self._header_var,
                     method="post",
@@ -766,7 +766,7 @@ class AirlockDigitalConnector(BaseConnector):
         param_var = {"otpid": otpid}
         # make rest call
         ret_val, response = self._make_rest_call(
-            AIRLOCK_OTP_REVOKE_ENDPOINT,
+            consts.AIRLOCK_OTP_REVOKE_ENDPOINT,
             action_result,
             params=param_var,
             headers=self._header_var,
@@ -803,7 +803,7 @@ class AirlockDigitalConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            AIRLOCK_OTP_RETRIEVE_ENDPOINT,
+            consts.AIRLOCK_OTP_RETRIEVE_ENDPOINT,
             action_result,
             params=param_var,
             headers=self._header_var,
@@ -848,7 +848,7 @@ class AirlockDigitalConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            AIRLOCK_HASH_QUERY_ENDPOINT,
+            consts.AIRLOCK_HASH_QUERY_ENDPOINT,
             action_result,
             headers=header_var,
             method="post",
