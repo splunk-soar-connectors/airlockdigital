@@ -4,7 +4,7 @@ Publisher: Domenico Perre & Airlock Digital Pty Ltd <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: Airlock <br>
 Product Name: Airlock Digital <br>
-Minimum Product Version: 5.3.3
+Minimum Product Version: 7.0.0
 
 This app provides investigative, containment, and management actions for Airlock Digital's Execution Control & Allow listing endpoint product
 
