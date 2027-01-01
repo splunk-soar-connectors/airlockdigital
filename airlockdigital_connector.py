@@ -692,9 +692,8 @@ class AirlockDigitalConnector(BaseConnector):
 
         # If optional parameters are set, then add them to the header_var dictionary
         # Create an iterator to identify the correct header field
-        x = 0
         param_var = {}
-        for a in [ip, hostname, domain, agentid, username, groupid, os, status]:
+        for x, a in enumerate([ip, hostname, domain, agentid, username, groupid, os, status]):
             if len(a) > 0:
                 if x == 0:
                     param_var["ip"] = a
@@ -712,7 +711,6 @@ class AirlockDigitalConnector(BaseConnector):
                     param_var["os"] = a
                 elif x == 7:
                     param_var["status"] = a
-            x += 1
 
         # make rest call
         # If more than one parameter is set
